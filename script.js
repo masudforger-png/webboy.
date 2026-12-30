@@ -5,13 +5,10 @@
   const avatar = document.getElementById("avatar");
   const canvas = document.getElementById("beat");
   const g = canvas.getContext("2d");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Sound: browsers only allow it after a tap */
   let audioCtx, analyser, data;
   btn.addEventListener("click", () => {
     video.muted = !video.muted;
-    // Real beat detection works on a web server (GitHub Pages), not on a local file
     if (!audioCtx && location.protocol.startsWith("http")) {
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -27,50 +24,41 @@
     btn.textContent = video.muted ? "🔊 Sound on" : "🔇 Sound off";
   });
 
-  /* Beatbox ring */
-  let size = 0;
-  const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    size = canvas.clientWidth;
-    canvas.width = canvas.height = size * dpr;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  addEventListener("resize", resize);
-  resize();
-
-  const BARS = 72;
+  const SIZE = 260, C = SIZE / 2, BARS = 64;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = canvas.height = SIZE * dpr;
+  g.scale(dpr, dpr);
   const levels = new Array(BARS).fill(0);
+
   function draw(ms) {
     const t = ms / 1000;
     const live = analyser && !video.muted && !video.paused;
     if (live) analyser.getByteFrequencyData(data);
-    const kick = Math.pow(1 - (t * 1.8) % 1, 3); // fake beat while muted
-    const c = size / 2, inner = size * 0.315, max = size * 0.17;
-    g.clearRect(0, 0, size, size);
+    const kick = Math.pow(1 - (t * 1.8) % 1, 3);
+    g.clearRect(0, 0, SIZE, SIZE);
     g.lineCap = "round";
-    g.lineWidth = Math.max(2, size * 0.01);
+    g.lineWidth = 3;
     let total = 0;
     for (let i = 0; i < BARS; i++) {
-      const m = i < BARS / 2 ? i : BARS - 1 - i; // mirror left and right
+      const m = i < BARS / 2 ? i : BARS - 1 - i;
       const target = live
         ? data[m + 1] / 255
         : 0.12 + Math.abs(Math.sin(m * 0.7 + t * 5) * Math.sin(m * 0.23 - t * 3)) * (0.3 + kick * 0.6);
       levels[i] += (target - levels[i]) * 0.35;
       total += levels[i];
       const a = (i / BARS) * Math.PI * 2 - Math.PI / 2;
-      const r = inner + 3 + levels[i] * max;
-      g.strokeStyle = `hsl(${190 + Math.sin(a + t) * 80 + 40} 100% 65%)`;
+      const r = 75 + levels[i] * 50;
+      g.strokeStyle = `hsl(${230 + Math.sin(a + t) * 80} 100% 65%)`;
       g.beginPath();
-      g.moveTo(c + Math.cos(a) * inner, c + Math.sin(a) * inner);
-      g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+      g.moveTo(C + Math.cos(a) * 72, C + Math.sin(a) * 72);
+      g.lineTo(C + Math.cos(a) * r, C + Math.sin(a) * r);
       g.stroke();
     }
     avatar.style.transform = `scale(${1 + (total / BARS) * 0.08})`;
-    if (!calm) requestAnimationFrame(draw);
+    requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
 
-  /* Chat-style typing */
   const roles = ["Web Developer 💻", "AI Engineer 🤖", "Software Developer ⚙️"];
   const out = document.getElementById("typed");
   let r = 0, n = 0, back = false;

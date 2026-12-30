@@ -9,8 +9,10 @@ main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align
 .avatar span{font:800 1.8rem Orbitron,sans-serif;color:#5ef0ff}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 h1{font:800 1.6rem/1.3 Orbitron,sans-serif;margin-top:4px;text-shadow:0 0 20px #2f7bff}
-.chat{margin-top:12px;min-height:36px;padding:7px 14px;border-radius:18px 18px 18px 4px;background:rgba(255,255,255,.1);border:1px solid rgba(94,240,255,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:.85rem}
+.chat{margin-top:12px;min-height:36px;padding:7px 14px;border-radius:18px 18px 18px 4px;background:rgba(255,255,255,.1);border:1px solid rgba(94,240,255,.35);font-size:.85rem}
 .chat i{display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-2px;background:#5ef0ff;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .discord{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#5865f2;box-shadow:0 0 24px rgba(88,101,242,.7)}
 .discord img{width:28px;height:28px;filter:invert(1)}
+#enter{position:fixed;inset:0;z-index:10;width:100%;border:0;background:rgba(4,5,13,.75);color:#5ef0ff;font:800 1.3rem Orbitron,sans-serif;cursor:pointer}
+#enter[hidden]{display:none}

@@ -6,9 +6,16 @@
   const g = canvas.getContext("2d");
 
   let audioCtx, analyser, data;
+  function playMuted() {
+    video.muted = true;
+    video.play().catch(() => {});
+  }
   function startSound() {
     video.muted = false;
-    video.play().catch(() => {});
+    video.volume = 1;
+    video.play().catch(playMuted);
+    // scroll-এর touch হলে ব্রাউজার অনুমতি দেয় না, পরের tap-এ আবার চেষ্টা হবে
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     if (!audioCtx && location.protocol.startsWith("http")) {
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -22,14 +29,10 @@
     if (audioCtx) audioCtx.resume();
   }
 
-  // শব্দসহ চালানোর চেষ্টা, না পারলে mute অবস্থায় চলবে
   video.muted = false;
-  video.play().catch(() => {
-    video.muted = true;
-    video.play().catch(() => {});
-  });
+  video.play().catch(playMuted);
   ["click", "touchend", "keydown"].forEach(ev =>
-    addEventListener(ev, startSound, { once: true })
+    addEventListener(ev, startSound)
   );
 
   const SIZE = 260, C = SIZE / 2, BARS = 64;

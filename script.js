@@ -1,14 +1,14 @@
 (() => {
   "use strict";
   const video = document.getElementById("bg");
-  const btn = document.getElementById("sound");
   const avatar = document.getElementById("avatar");
   const canvas = document.getElementById("beat");
   const g = canvas.getContext("2d");
 
   let audioCtx, analyser, data;
-  btn.addEventListener("click", () => {
-    video.muted = !video.muted;
+  function startSound() {
+    video.muted = false;
+    video.play().catch(() => {});
     if (!audioCtx && location.protocol.startsWith("http")) {
       try {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -20,9 +20,17 @@
       } catch (e) { analyser = null; }
     }
     if (audioCtx) audioCtx.resume();
+  }
+
+  // শব্দসহ চালানোর চেষ্টা, না পারলে mute অবস্থায় চলবে
+  video.muted = false;
+  video.play().catch(() => {
+    video.muted = true;
     video.play().catch(() => {});
-    btn.textContent = video.muted ? "🔊 Sound on" : "🔇 Sound off";
   });
+  ["click", "touchend", "keydown"].forEach(ev =>
+    addEventListener(ev, startSound, { once: true })
+  );
 
   const SIZE = 260, C = SIZE / 2, BARS = 64;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
